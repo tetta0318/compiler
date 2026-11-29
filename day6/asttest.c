@@ -10,7 +10,14 @@ int main() {
   CS_compile(compiler, fin);
 
   printf("-------------------\n");
+  StatementList *stmt_list = compiler->stmt_list;
   ExpressionList *expr_list = compiler->expr_list;
+  
+  while(stmt_list) {
+    printf("type = %d\n", stmt_list->stmt->type);
+    stmt_list = stmt_list->next;
+  }
+
   while (expr_list) {
     printf("kind = %d\n", expr_list->expression->kind);
     expr_list = expr_list->next;

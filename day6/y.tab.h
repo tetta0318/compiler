@@ -158,10 +158,12 @@ typedef union YYSTYPE
     double dv;
     char *name;
     Expression* expression;
-    AssignmentOperator aope;
+    Statement *statement;
+    AssignmentOperator assignment_operator;
+    TypeSpecifier type_specifier;
 }
 /* Line 1529 of yacc.c.  */
-#line 165 "y.tab.h"
+#line 167 "y.tab.h"
 	YYSTYPE;
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */
 # define YYSTYPE_IS_DECLARED 1

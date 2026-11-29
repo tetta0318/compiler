@@ -6,7 +6,7 @@ GPERF   = gperf -tT -L ANSI-C
 MEMORY  = memory.o storage.o
 OBJS    = y.tab.o yylex.o id1.o create.o visitor.o traversor.o util.o interface.o
 
-TARGETS = prst astt treet memtest
+TARGETS = prst astt treet visitort memtest
 
 all: $(TARGETS)
 
@@ -17,6 +17,9 @@ astt: asttest.o $(OBJS) $(MEMORY)
 	$(CC) -o $@ $^
 
 treet: treetest.o $(OBJS) $(MEMORY)
+	$(CC) -o $@ $^
+
+visitort: visitor_test.o $(OBJS) $(MEMORY)
 	$(CC) -o $@ $^
 
 memtest: memtest.o $(MEMORY)
@@ -42,6 +45,7 @@ visitor.o:   visitor.c visitor.h csua.h MEM.h
 traversor.o: traversor.c visitor.h csua.h
 asttest.o:   asttest.c csua.h MEM.h
 treetest.o:  treetest.c visitor.h MEM.h
+visitor_test.o: visitor_test.c csua.h visitor.h MEM.h
 memtest.o memory.o storage.o: MEM.h
 
 clean:

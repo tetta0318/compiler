@@ -20,6 +20,29 @@ void delete_storage() {
   }
 }
 
+Statement *cs_create_expression_statement(Expression *expr) {
+  Statement *stmt = (Statement *)MEM_storage_malloc(storage, sizeof(Statement));
+  stmt->type = EXPRESSION_STATEMENT; stmt->u.expression_s = expr;
+  return stmt;
+}
+
+Statement *cs_create_declaration_statement(TypeSpecifier etype,
+                                                  Expression *identifier_expr,
+                                                  Expression *expr) {
+  Declaration *declaration = MEM_storage_malloc(storage, sizeof(Declaration));
+  declaration->name = identifier_expr->u.identifier.name;
+  declaration->type = etype;
+  declaration->initializer = NULL;
+  if (expr)
+    declaration->initializer = expr;
+
+  Statement *stmt = (Statement *)MEM_storage_malloc(storage, sizeof(Statement));
+  stmt->type = DECLARATION_STATEMENT;
+  stmt->u.declaration_s = declaration;
+
+  return stmt;
+}
+
 static Expression *cs_create_expression(ExpressionKind ekind) {
   init_storage();
   Expression *expr =
@@ -40,9 +63,9 @@ Expression *cs_create_int_expression(int val) {
   return expression;
 }
 
-Expression *cs_create_identifier_expression(char *identifier) {
+Expression *cs_create_identifier_expression(char *name) {
   Expression *expr = cs_create_expression(IDENTIFIER_EXPRESSION);
-  expr->u.identifier.name = identifier;
+  expr->u.identifier.name = name;
   return expr;
 }
 
@@ -102,6 +125,21 @@ char *cs_create_identifier(const char *str) {
   new_char = (char *)MEM_storage_malloc(storage, strlen(str) + 1);
   strcpy(new_char, str);
   return new_char;
+}
+
+StatementList *cs_chain_statement_list(StatementList *list, Statement *stmt) {
+  StatementList *p = list;
+  StatementList *nlist =
+      (StatementList *)MEM_storage_malloc(storage, sizeof(StatementList));
+  nlist->next = NULL;
+  nlist->stmt = stmt;
+  if (p != NULL) {
+    while (p->next)
+      p = p->next;
+    p->next = nlist;
+    return list;
+  }
+  return nlist;
 }
 
 ExpressionList *cs_chain_expression_list(ExpressionList *list,

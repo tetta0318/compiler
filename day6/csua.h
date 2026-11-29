@@ -6,8 +6,21 @@
 
 typedef struct Expression_tag Expression;
 typedef struct CS_Compiler_tag CS_Compiler;
+typedef struct Statement_tag Statement;
 
 typedef enum { CS_FALSE = 0, CS_TRUE = 1 } CS_Boolean;
+typedef enum {
+  EXPRESSION_STATEMENT = 1,
+  DECLARATION_STATEMENT,
+  STATEMENT_TYPE_COUNT_PLUS_ONE
+} StatementType;
+
+typedef enum {
+  CS_INT_TYPE,
+  CS_DOUBLE_TYPE,
+  CS_BOOLEAN_TYPE,
+  CS_BASIC_TYPE_PLUS_ONE,
+} TypeSpecifier;
 
 typedef enum {
   BOOLEAN_EXPRESSION = 1,
@@ -40,6 +53,11 @@ typedef struct {
   Expression *function;
 } FunctionCallExpression;
 
+typedef struct StatementList_tag {
+  Statement *stmt;
+  struct StatementList_tag *next;
+} StatementList;
+
 typedef struct {
   char *name;
 } IdentifierExpression;
@@ -70,9 +88,17 @@ typedef struct ExpressionList_tag {
   struct ExpressionList_tag *next;
 } ExpressionList;
 
+typedef struct {
+  char *name;
+  TypeSpecifier type;
+  Expression *initializer;
+  int index;
+} Declaration;
+
 struct CS_Compiler_tag {
   MEM_Storage storage;
   ExpressionList *expr_list;
+  StatementList *stmt_list;
 };
 
 struct Expression_tag {
@@ -91,13 +117,21 @@ struct Expression_tag {
   } u;
 };
 
+struct Statement_tag {
+  StatementType type;
+  int line_number;
+  union {
+    Expression *expression_s;
+    Declaration *declaration_s;
+  } u;
+};
+
 /* create.c */
 void delete_storage();
 Expression *cs_create_double_expression(double v);
 Expression *cs_create_int_expression(int val);
-Expression *cs_create_identifier_expression(char *identifier);
-Expression *cs_create_inc_dec_expression(Expression *id_expr,
-                                         ExpressionKind inc_dec);
+Expression *cs_create_identifier_expression(char *name);
+Expression *cs_create_inc_dec_expression(Expression *id_expr, ExpressionKind inc_dec);
 Expression *cs_create_function_call_expression(Expression *function,
                                                void *args);
 Expression *cs_create_minus_expression(Expression *operand);
@@ -108,7 +142,10 @@ Expression *cs_create_binaly_expression(ExpressionKind kind, Expression *left,
 Expression *cs_create_assignment_expression(Expression *left,
                                             AssignmentOperator aope,
                                             Expression *operand);
+Statement *cs_create_expression_statement(Expression *expr);
+Statement *cs_create_declaration_statement(TypeSpecifier etype, Expression *identifier, Expression *expr);
 char *cs_create_identifier(const char *str);
+StatementList *cs_chain_statement_list(StatementList *list, Statement *stmt);
 ExpressionList *cs_chain_expression_list(ExpressionList *list,
                                          Expression *expr);
 

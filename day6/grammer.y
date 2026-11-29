@@ -10,7 +10,9 @@ int yyerror(const char *s);
     double dv;
     char *name;
     Expression* expression;
-    AssignmentOperator aope;
+    Statement *statement;
+    AssignmentOperator assignment_operator;
+    TypeSpecifier type_specifier;
 }
 
 %token LPAREN
@@ -69,29 +71,58 @@ int yyerror(const char *s);
 %token DOUBLE_T
 %token STRING_T
 
-%type <expression> expression assignment_expression logical_or_expression
+%type <expression> translation_unit definition_or_statement function_definition expression assignment_expression logical_or_expression
                  logical_and_expression equality_expression relational_expression
                  additive_expression multiplicative_expression unary_expression
                  postfix_expression primary_expression
-%type <aope> assignment_operator
+%type <assignment_operator> assignment_operator 
+%type <type_specifier> type_specifier
+%type <statement> statement declaration_statement
 
 %%
 translation_unit
-  : statement_list
+  : definition_or_statement
+  | translation_unit definition_or_statement
+  ;
+definition_or_statement
+  : function_definition
+  | statement
+  {
+    CS_Compiler* compiler = cs_get_current_compiler();
+    compiler->stmt_list = cs_chain_statement_list(compiler->stmt_list, $1);
+  }
   ;
 
-statement_list
-  : statement
-  | statement_list statement
+function_definition
+  : type_specifier IDENTIFIER LPAREN RPAREN SEMICOLON
   ;
 
 statement
 /*: IDENTIFIER LPAREN RPAREN SEMICOLON */
-  : expression SEMICOLON 
+  : expression SEMICOLON { $$ = cs_create_expression_statement($1); }
+//{
+//  CS_Compiler* compiler = cs_get_current_compiler();
+//  compiler->expr_list = cs_chain_expression_list(compiler->expr_list, $1);
+//}
+  | declaration_statement
+  ;
+
+declaration_statement
+  : type_specifier IDENTIFIER SEMICOLON 
   {
-    CS_Compiler* compiler = cs_get_current_compiler();
-    compiler->expr_list = cs_chain_expression_list(compiler->expr_list, $1);
+    Expression *identifier = cs_create_identifier_expression($2);
+    $$ = cs_create_declaration_statement($1, identifier, NULL); 
   }
+  | type_specifier IDENTIFIER ASSIGN expression SEMICOLON 
+  { 
+    Expression *identifier = cs_create_identifier_expression($2);
+    $$ = cs_create_declaration_statement($1, identifier, $4); 
+  }
+  ;
+type_specifier
+  : INT_T { $$ = CS_INT_TYPE; }
+  | DOUBLE_T { $$ = CS_DOUBLE_TYPE; }
+  | BOOLEAN_T { $$ = CS_BOOLEAN_TYPE; }
   ;
 
 expression
