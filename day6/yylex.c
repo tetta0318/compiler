@@ -321,6 +321,8 @@ int yylex() {
       return kind;
 
     case DEFAULT:
+      if (*bp == '\n' && cs_get_current_compiler() != NULL)
+        cs_get_current_compiler()->current_line++;
       cp++;
       bp++;
       state = START;

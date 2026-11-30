@@ -13,7 +13,7 @@ static void print_depth() {
 static void enter_declstmt(Statement *stmt, Visitor *visitor) {
   print_depth();
   fprintf(stderr, "enter declstmt name=%s, type=%d\n",
-          stmt->u.declaration_s->name, stmt->u.declaration_s->type);
+          stmt->u.declaration_s->name, stmt->u.declaration_s->type->basic_type);
   indent_counter++;
 }
 static void leave_declstmt(Statement *stmt, Visitor *visitor) {
@@ -287,6 +287,19 @@ static void leave_functioncallexpr(Expression *expr, Visitor *visitor) {
   fprintf(stderr, "leave function call\n");
 }
 
+static void enter_castexpr(Expression *expr, Visitor *visitor) {
+  print_depth();
+  fprintf(stderr, "enter castexpr : %s\n",
+          expr->u.cast_expression.ctype == CS_INT_TO_DOUBLE ? "int -> double"
+                                                            : "double -> int");
+  indent_counter++;
+}
+static void leave_castexpr(Expression *expr, Visitor *visitor) {
+  indent_counter--;
+  print_depth();
+  fprintf(stderr, "leave castexpr\n");
+}
+
 Visitor *create_treeview_visitor() {
   visit_expr *enter_expr_list;
   visit_expr *leave_expr_list;
@@ -350,6 +363,8 @@ Visitor *create_treeview_visitor() {
   leave_expr_list[MINUS_EXPRESSION] = leave_minusexpr;
   enter_expr_list[LOGICAL_NOT_EXPRESSION] = enter_lognotexpr;
   leave_expr_list[LOGICAL_NOT_EXPRESSION] = leave_lognotexpr;
+  enter_expr_list[CAST_EXPRESSION] = enter_castexpr;
+  leave_expr_list[CAST_EXPRESSION] = leave_castexpr;
 
   enter_stmt_list[EXPRESSION_STATEMENT] = enter_exprstmt;
   leave_stmt_list[EXPRESSION_STATEMENT] = leave_exprstmt;

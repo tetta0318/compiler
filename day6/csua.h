@@ -6,7 +6,10 @@
 
 typedef struct Expression_tag Expression;
 typedef struct CS_Compiler_tag CS_Compiler;
+typedef struct TypeSpecifier_tag TypeSpecifier;
 typedef struct Statement_tag Statement;
+typedef struct Declaration_tag Declaration;
+typedef struct FunctionDeclaration_tag FunctionDeclaration;
 
 typedef enum { CS_FALSE = 0, CS_TRUE = 1 } CS_Boolean;
 typedef enum {
@@ -16,11 +19,20 @@ typedef enum {
 } StatementType;
 
 typedef enum {
+  CS_INT_TO_DOUBLE = 1,
+  CS_DOUBLE_TO_INT,
+} CS_CastType;
+
+typedef enum {
+  CS_BOOLEAN_TYPE,
   CS_INT_TYPE,
   CS_DOUBLE_TYPE,
-  CS_BOOLEAN_TYPE,
   CS_BASIC_TYPE_PLUS_ONE,
-} TypeSpecifier;
+} CS_BasicType;
+
+struct TypeSpecifier_tag {
+  CS_BasicType basic_type;
+};
 
 typedef enum {
   BOOLEAN_EXPRESSION = 1,
@@ -46,8 +58,14 @@ typedef enum {
   LOGICAL_AND_EXPRESSION,
   LOGICAL_OR_EXPRESSION,
   ASSIGN_EXPRESSION,
+  CAST_EXPRESSION,
   EXPRESSION_KIND_PLUS_ONE
 } ExpressionKind;
+
+typedef struct {
+  CS_CastType ctype;
+  Expression* expr;
+} CastExpression;
 
 typedef struct {
   Expression *function;
@@ -60,6 +78,11 @@ typedef struct StatementList_tag {
 
 typedef struct {
   char *name;
+  CS_Boolean is_function;
+  union {
+    Declaration *declaration;
+    FunctionDeclaration *function;
+  } u;
 } IdentifierExpression;
 
 typedef struct {
@@ -88,21 +111,42 @@ typedef struct ExpressionList_tag {
   struct ExpressionList_tag *next;
 } ExpressionList;
 
-typedef struct {
+struct Declaration_tag {
   char *name;
-  TypeSpecifier type;
+  TypeSpecifier *type;
   Expression *initializer;
   int index;
-} Declaration;
+};
+
+struct FunctionDeclaration_tag {
+  char *name;
+  TypeSpecifier *type;
+  int index;
+};
+
+typedef struct DeclarationList_tag {
+  Declaration *decl;
+  struct DeclarationList_tag *next;
+} DeclarationList;
+
+typedef struct FunctionDeclarationList_tag {
+  FunctionDeclaration *func;
+  struct FunctionDeclarationList_tag *next;
+} FunctionDeclarationList;
 
 struct CS_Compiler_tag {
   MEM_Storage storage;
   ExpressionList *expr_list;
   StatementList *stmt_list;
+  DeclarationList *decl_list;
+  FunctionDeclarationList *func_list;
+  int current_line;
 };
 
 struct Expression_tag {
   ExpressionKind kind;
+  TypeSpecifier *type;
+  int line_number;
   union {
     double double_value;
     int int_value;
@@ -114,6 +158,7 @@ struct Expression_tag {
     Expression *logical_not_expression;
     BinaryExpression binary_expression;
     AssignmentExpression assignment_expression;
+    CastExpression cast_expression;
   } u;
 };
 
@@ -128,6 +173,7 @@ struct Statement_tag {
 
 /* create.c */
 void delete_storage();
+void *cs_malloc(size_t size);
 Expression *cs_create_double_expression(double v);
 Expression *cs_create_int_expression(int val);
 Expression *cs_create_identifier_expression(char *name);
@@ -142,12 +188,19 @@ Expression *cs_create_binaly_expression(ExpressionKind kind, Expression *left,
 Expression *cs_create_assignment_expression(Expression *left,
                                             AssignmentOperator aope,
                                             Expression *operand);
+Expression *cs_create_cast_expression(CS_CastType type, Expression* cast_expr);
 Statement *cs_create_expression_statement(Expression *expr);
-Statement *cs_create_declaration_statement(TypeSpecifier etype, Expression *identifier, Expression *expr);
+TypeSpecifier *cs_create_type_specifier(CS_BasicType type);
+Statement *cs_create_declaration_statement(CS_BasicType etype, Expression *identifier, Expression *expr);
 char *cs_create_identifier(const char *str);
 StatementList *cs_chain_statement_list(StatementList *list, Statement *stmt);
+DeclarationList *cs_chain_declaration(DeclarationList *list, Declaration *decl);
 ExpressionList *cs_chain_expression_list(ExpressionList *list,
                                          Expression *expr);
+DeclarationList *cs_create_declaration_list(Declaration *decl);
+FunctionDeclaration *cs_create_function_declaration(CS_BasicType type, char *name);
+FunctionDeclarationList *cs_chain_function_declaration(FunctionDeclarationList *list,
+                                                       FunctionDeclaration *func);
 
 // interface.c
 CS_Compiler *CS_create_compiler();
@@ -157,4 +210,8 @@ void CS_compile(CS_Compiler *compiler, FILE *fin);
 // util.c
 void cs_set_current_compiler(CS_Compiler *compiler);
 CS_Compiler *cs_get_current_compiler();
+DeclarationList *cs_chain_declaration_list(DeclarationList *dlist, Declaration *decl);
+Declaration* cs_search_decl_in_block();
+Declaration *cs_search_decl_grobal(const char *name);
+FunctionDeclaration *cs_search_function(const char *name);
 #endif

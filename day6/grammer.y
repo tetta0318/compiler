@@ -11,8 +11,9 @@ int yyerror(const char *s);
     char *name;
     Expression* expression;
     Statement *statement;
+    FunctionDeclaration *function_declaration;
     AssignmentOperator assignment_operator;
-    TypeSpecifier type_specifier;
+    CS_BasicType type_specifier;
 }
 
 %token LPAREN
@@ -71,13 +72,14 @@ int yyerror(const char *s);
 %token DOUBLE_T
 %token STRING_T
 
-%type <expression> translation_unit definition_or_statement function_definition expression assignment_expression logical_or_expression
+%type <expression> translation_unit definition_or_statement expression assignment_expression logical_or_expression
                  logical_and_expression equality_expression relational_expression
                  additive_expression multiplicative_expression unary_expression
                  postfix_expression primary_expression
 %type <assignment_operator> assignment_operator 
 %type <type_specifier> type_specifier
 %type <statement> statement declaration_statement
+%type <function_declaration> function_definition
 
 %%
 translation_unit
@@ -86,6 +88,10 @@ translation_unit
   ;
 definition_or_statement
   : function_definition
+  {
+    CS_Compiler* compiler = cs_get_current_compiler();
+    compiler->func_list = cs_chain_function_declaration(compiler->func_list, $1);
+  }
   | statement
   {
     CS_Compiler* compiler = cs_get_current_compiler();
@@ -94,7 +100,7 @@ definition_or_statement
   ;
 
 function_definition
-  : type_specifier IDENTIFIER LPAREN RPAREN SEMICOLON
+  : type_specifier IDENTIFIER LPAREN RPAREN SEMICOLON { $$ = cs_create_function_declaration($1, $2); }
   ;
 
 statement
@@ -210,6 +216,9 @@ int
 yyerror(char const *str)
 {
     extern char *yytext;
+    CS_Compiler *compiler = cs_get_current_compiler();
+    if (compiler)
+      fprintf(stderr, "line %d: ", compiler->current_line);
     fprintf(stderr, "parser error near %s\n", yytext);
     return 0;
 }

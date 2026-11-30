@@ -214,11 +214,12 @@ typedef union YYSTYPE
     char *name;
     Expression* expression;
     Statement *statement;
+    FunctionDeclaration *function_declaration;
     AssignmentOperator assignment_operator;
-    TypeSpecifier type_specifier;
+    CS_BasicType type_specifier;
 }
 /* Line 193 of yacc.c.  */
-#line 222 "y.tab.c"
+#line 223 "y.tab.c"
 	YYSTYPE;
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */
 # define YYSTYPE_IS_DECLARED 1
@@ -231,7 +232,7 @@ typedef union YYSTYPE
 
 
 /* Line 216 of yacc.c.  */
-#line 235 "y.tab.c"
+#line 236 "y.tab.c"
 
 #ifdef short
 # undef short
@@ -537,12 +538,12 @@ static const yytype_int8 yyrhs[] =
 /* YYRLINE[YYN] -- source line where rule number YYN was defined.  */
 static const yytype_uint8 yyrline[] =
 {
-       0,    84,    84,    85,    88,    89,    97,   102,   107,   111,
-     116,   123,   124,   125,   129,   138,   139,   142,   143,   144,
-     145,   146,   147,   151,   152,   155,   156,   160,   161,   162,
-     166,   167,   168,   169,   170,   174,   175,   176,   180,   181,
-     182,   183,   187,   188,   189,   193,   194,   195,   196,   200,
-     201,   202,   203,   204,   205
+       0,    86,    86,    87,    90,    95,   103,   108,   113,   117,
+     122,   129,   130,   131,   135,   144,   145,   148,   149,   150,
+     151,   152,   153,   157,   158,   161,   162,   166,   167,   168,
+     172,   173,   174,   175,   176,   180,   181,   182,   186,   187,
+     188,   189,   193,   194,   195,   199,   200,   201,   202,   206,
+     207,   208,   209,   210,   211
 };
 #endif
 
@@ -1513,21 +1514,34 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
-        case 5:
-#line 90 "grammer.y"
+        case 4:
+#line 91 "grammer.y"
+    {
+    CS_Compiler* compiler = cs_get_current_compiler();
+    compiler->func_list = cs_chain_function_declaration(compiler->func_list, (yyvsp[(1) - (1)].function_declaration));
+  }
+    break;
+
+  case 5:
+#line 96 "grammer.y"
     {
     CS_Compiler* compiler = cs_get_current_compiler();
     compiler->stmt_list = cs_chain_statement_list(compiler->stmt_list, (yyvsp[(1) - (1)].statement));
   }
     break;
 
+  case 6:
+#line 103 "grammer.y"
+    { (yyval.function_declaration) = cs_create_function_declaration((yyvsp[(1) - (5)].type_specifier), (yyvsp[(2) - (5)].name)); }
+    break;
+
   case 7:
-#line 102 "grammer.y"
+#line 108 "grammer.y"
     { (yyval.statement) = cs_create_expression_statement((yyvsp[(1) - (2)].expression)); }
     break;
 
   case 9:
-#line 112 "grammer.y"
+#line 118 "grammer.y"
     {
     Expression *identifier = cs_create_identifier_expression((yyvsp[(2) - (3)].name));
     (yyval.statement) = cs_create_declaration_statement((yyvsp[(1) - (3)].type_specifier), identifier, NULL); 
@@ -1535,7 +1549,7 @@ yyreduce:
     break;
 
   case 10:
-#line 117 "grammer.y"
+#line 123 "grammer.y"
     { 
     Expression *identifier = cs_create_identifier_expression((yyvsp[(2) - (5)].name));
     (yyval.statement) = cs_create_declaration_statement((yyvsp[(1) - (5)].type_specifier), identifier, (yyvsp[(4) - (5)].expression)); 
@@ -1543,22 +1557,22 @@ yyreduce:
     break;
 
   case 11:
-#line 123 "grammer.y"
+#line 129 "grammer.y"
     { (yyval.type_specifier) = CS_INT_TYPE; }
     break;
 
   case 12:
-#line 124 "grammer.y"
+#line 130 "grammer.y"
     { (yyval.type_specifier) = CS_DOUBLE_TYPE; }
     break;
 
   case 13:
-#line 125 "grammer.y"
+#line 131 "grammer.y"
     { (yyval.type_specifier) = CS_BOOLEAN_TYPE; }
     break;
 
   case 14:
-#line 130 "grammer.y"
+#line 136 "grammer.y"
     {
   Expression* expr = (yyvsp[(1) - (1)].expression);
   printf("type = %d\n", expr->kind);
@@ -1567,163 +1581,163 @@ yyreduce:
     break;
 
   case 16:
-#line 139 "grammer.y"
+#line 145 "grammer.y"
     { (yyval.expression) = cs_create_assignment_expression((yyvsp[(1) - (3)].expression), (yyvsp[(2) - (3)].assignment_operator), (yyvsp[(3) - (3)].expression)); }
     break;
 
   case 17:
-#line 142 "grammer.y"
+#line 148 "grammer.y"
     { (yyval.assignment_operator) = CS_ASSIGN; }
     break;
 
   case 18:
-#line 143 "grammer.y"
+#line 149 "grammer.y"
     { (yyval.assignment_operator) = CS_ADD_ASSIGN; }
     break;
 
   case 19:
-#line 144 "grammer.y"
+#line 150 "grammer.y"
     { (yyval.assignment_operator) = CS_SUB_ASSIGN; }
     break;
 
   case 20:
-#line 145 "grammer.y"
+#line 151 "grammer.y"
     { (yyval.assignment_operator) = CS_MUL_ASSIGN; }
     break;
 
   case 21:
-#line 146 "grammer.y"
+#line 152 "grammer.y"
     { (yyval.assignment_operator) = CS_DIV_ASSIGN; }
     break;
 
   case 22:
-#line 147 "grammer.y"
+#line 153 "grammer.y"
     { (yyval.assignment_operator) = CS_MOD_ASSIGN; }
     break;
 
   case 24:
-#line 152 "grammer.y"
+#line 158 "grammer.y"
     { printf("OR\n"); (yyval.expression) = cs_create_binaly_expression(LOGICAL_OR_EXPRESSION, (yyvsp[(1) - (3)].expression), (yyvsp[(3) - (3)].expression)); }
     break;
 
   case 26:
-#line 156 "grammer.y"
+#line 162 "grammer.y"
     { printf("AND\n"); (yyval.expression) = cs_create_binaly_expression(LOGICAL_AND_EXPRESSION, (yyvsp[(1) - (3)].expression), (yyvsp[(3) - (3)].expression)); }
     break;
 
   case 28:
-#line 161 "grammer.y"
+#line 167 "grammer.y"
     { printf("EQ\n"); (yyval.expression) = cs_create_binaly_expression(EQ_EXPRESSION, (yyvsp[(1) - (3)].expression), (yyvsp[(3) - (3)].expression)); }
     break;
 
   case 29:
-#line 162 "grammer.y"
+#line 168 "grammer.y"
     { printf("NE\n"); (yyval.expression) = cs_create_binaly_expression(NE_EXPRESSION, (yyvsp[(1) - (3)].expression), (yyvsp[(3) - (3)].expression)); }
     break;
 
   case 31:
-#line 167 "grammer.y"
+#line 173 "grammer.y"
     { printf("gt\n"); (yyval.expression) = cs_create_binaly_expression(GT_EXPRESSION, (yyvsp[(1) - (3)].expression), (yyvsp[(3) - (3)].expression)); }
     break;
 
   case 32:
-#line 168 "grammer.y"
+#line 174 "grammer.y"
     { printf("ge\n"); (yyval.expression) = cs_create_binaly_expression(GE_EXPRESSION, (yyvsp[(1) - (3)].expression), (yyvsp[(3) - (3)].expression)); }
     break;
 
   case 33:
-#line 169 "grammer.y"
+#line 175 "grammer.y"
     { printf("le\n"); (yyval.expression) = cs_create_binaly_expression(LE_EXPRESSION, (yyvsp[(1) - (3)].expression), (yyvsp[(3) - (3)].expression)); }
     break;
 
   case 34:
-#line 170 "grammer.y"
+#line 176 "grammer.y"
     { printf("lt\n"); (yyval.expression) = cs_create_binaly_expression(LT_EXPRESSION, (yyvsp[(1) - (3)].expression), (yyvsp[(3) - (3)].expression)); }
     break;
 
   case 36:
-#line 175 "grammer.y"
+#line 181 "grammer.y"
     { printf("add\n"); (yyval.expression) = cs_create_binaly_expression(ADD_EXPRESSION, (yyvsp[(1) - (3)].expression), (yyvsp[(3) - (3)].expression)); }
     break;
 
   case 37:
-#line 176 "grammer.y"
+#line 182 "grammer.y"
     { printf("sub\n"); (yyval.expression) = cs_create_binaly_expression(SUB_EXPRESSION, (yyvsp[(1) - (3)].expression), (yyvsp[(3) - (3)].expression)); }
     break;
 
   case 39:
-#line 181 "grammer.y"
+#line 187 "grammer.y"
     { printf("mul\n"); (yyval.expression) = cs_create_binaly_expression(MUL_EXPRESSION, (yyvsp[(1) - (3)].expression), (yyvsp[(3) - (3)].expression)); }
     break;
 
   case 40:
-#line 182 "grammer.y"
+#line 188 "grammer.y"
     {printf("div\n"); (yyval.expression) = cs_create_binaly_expression(DIV_EXPRESSION, (yyvsp[(1) - (3)].expression), (yyvsp[(3) - (3)].expression)); }
     break;
 
   case 41:
-#line 183 "grammer.y"
+#line 189 "grammer.y"
     { printf("mod\n"); (yyval.expression) = cs_create_binaly_expression(MOD_EXPRESSION, (yyvsp[(1) - (3)].expression), (yyvsp[(3) - (3)].expression)); }
     break;
 
   case 43:
-#line 188 "grammer.y"
+#line 194 "grammer.y"
     { (yyval.expression) = cs_create_minus_expression((yyvsp[(2) - (2)].expression)); }
     break;
 
   case 44:
-#line 189 "grammer.y"
+#line 195 "grammer.y"
     { (yyval.expression) = cs_create_logical_not_expression((yyvsp[(2) - (2)].expression)); }
     break;
 
   case 46:
-#line 194 "grammer.y"
+#line 200 "grammer.y"
     { (yyval.expression) = cs_create_function_call_expression((yyvsp[(1) - (3)].expression), NULL); }
     break;
 
   case 47:
-#line 195 "grammer.y"
+#line 201 "grammer.y"
     { (yyval.expression) = cs_create_inc_dec_expression((yyvsp[(1) - (2)].expression), INCREMENT_EXPRESSION); }
     break;
 
   case 48:
-#line 196 "grammer.y"
+#line 202 "grammer.y"
     { (yyval.expression) = cs_create_inc_dec_expression((yyvsp[(1) - (2)].expression), DECREMENT_EXPRESSION); }
     break;
 
   case 49:
-#line 200 "grammer.y"
+#line 206 "grammer.y"
     { (yyval.expression) = (yyvsp[(2) - (3)].expression); }
     break;
 
   case 50:
-#line 201 "grammer.y"
+#line 207 "grammer.y"
     { (yyval.expression) = cs_create_identifier_expression((yyvsp[(1) - (1)].name)); }
     break;
 
   case 51:
-#line 202 "grammer.y"
+#line 208 "grammer.y"
     { (yyval.expression) = cs_create_int_expression((yyvsp[(1) - (1)].iv)); }
     break;
 
   case 52:
-#line 203 "grammer.y"
+#line 209 "grammer.y"
     { (yyval.expression) = cs_create_double_expression((yyvsp[(1) - (1)].dv)); }
     break;
 
   case 53:
-#line 204 "grammer.y"
+#line 210 "grammer.y"
     {printf("TRUE\n"); (yyval.expression) = cs_create_boolean_expression(CS_TRUE);}
     break;
 
   case 54:
-#line 205 "grammer.y"
+#line 211 "grammer.y"
     {printf("FALSE\n"); (yyval.expression) = cs_create_boolean_expression(CS_FALSE);}
     break;
 
 
 /* Line 1267 of yacc.c.  */
-#line 1727 "y.tab.c"
+#line 1741 "y.tab.c"
       default: break;
     }
   YY_SYMBOL_PRINT ("-> $$ =", yyr1[yyn], &yyval, &yyloc);
@@ -1937,12 +1951,15 @@ yyreturn:
 }
 
 
-#line 208 "grammer.y"
+#line 214 "grammer.y"
 
 int
 yyerror(char const *str)
 {
     extern char *yytext;
+    CS_Compiler *compiler = cs_get_current_compiler();
+    if (compiler)
+      fprintf(stderr, "line %d: ", compiler->current_line);
     fprintf(stderr, "parser error near %s\n", yytext);
     return 0;
 }

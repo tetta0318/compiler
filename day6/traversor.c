@@ -99,6 +99,10 @@ static void traverse_expr_children(Expression *expr, Visitor *visitor) {
       }
       break;
     }
+    case CAST_EXPRESSION: {
+      traverse_expr(expr->u.cast_expression.expr, visitor);
+      break;
+    }
     default:
       fprintf(stderr, "No such expr->kind %d\n", expr->kind);
   }

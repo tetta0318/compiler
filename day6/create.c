@@ -14,6 +14,11 @@ static void init_storage() {
   }
 }
 
+void *cs_malloc(size_t size) {
+  init_storage();
+  return MEM_storage_malloc(storage, size);
+}
+
 void delete_storage() {
   if (storage != NULL) {
     MEM_dispose(storage);
@@ -23,15 +28,16 @@ void delete_storage() {
 Statement *cs_create_expression_statement(Expression *expr) {
   Statement *stmt = (Statement *)MEM_storage_malloc(storage, sizeof(Statement));
   stmt->type = EXPRESSION_STATEMENT; stmt->u.expression_s = expr;
+  stmt->line_number = cs_get_current_compiler()->current_line;
   return stmt;
 }
 
-Statement *cs_create_declaration_statement(TypeSpecifier etype,
+Statement *cs_create_declaration_statement(CS_BasicType etype,
                                                   Expression *identifier_expr,
                                                   Expression *expr) {
   Declaration *declaration = MEM_storage_malloc(storage, sizeof(Declaration));
   declaration->name = identifier_expr->u.identifier.name;
-  declaration->type = etype;
+  declaration->type = cs_create_type_specifier(etype);
   declaration->initializer = NULL;
   if (expr)
     declaration->initializer = expr;
@@ -39,6 +45,7 @@ Statement *cs_create_declaration_statement(TypeSpecifier etype,
   Statement *stmt = (Statement *)MEM_storage_malloc(storage, sizeof(Statement));
   stmt->type = DECLARATION_STATEMENT;
   stmt->u.declaration_s = declaration;
+  stmt->line_number = cs_get_current_compiler()->current_line;
 
   return stmt;
 }
@@ -48,6 +55,8 @@ static Expression *cs_create_expression(ExpressionKind ekind) {
   Expression *expr =
       (Expression *)MEM_storage_malloc(storage, sizeof(Expression));
   expr->kind = ekind;
+  expr->type = NULL; // 型は意味解析で決まる
+  expr->line_number = cs_get_current_compiler()->current_line;
   return expr;
 }
 
@@ -66,6 +75,8 @@ Expression *cs_create_int_expression(int val) {
 Expression *cs_create_identifier_expression(char *name) {
   Expression *expr = cs_create_expression(IDENTIFIER_EXPRESSION);
   expr->u.identifier.name = name;
+  expr->u.identifier.is_function = CS_FALSE;
+  expr->u.identifier.u.declaration = NULL;
   return expr;
 }
 
@@ -120,6 +131,21 @@ Expression *cs_create_assignment_expression(Expression *left,
   return expr;
 }
 
+Expression *cs_create_cast_expression(CS_CastType type, Expression* cast_expr) {
+  Expression *expr = cs_create_expression(CAST_EXPRESSION);
+  expr->u.cast_expression.ctype = type;
+  expr->u.cast_expression.expr = cast_expr;
+  expr->line_number = cast_expr->line_number;
+  return expr;
+}
+
+TypeSpecifier *cs_create_type_specifier(CS_BasicType type){
+  TypeSpecifier* ts = (TypeSpecifier *)cs_malloc(sizeof(TypeSpecifier));
+  ts->basic_type = type;
+
+  return ts;
+}
+
 char *cs_create_identifier(const char *str) {
   char *new_char;
   new_char = (char *)MEM_storage_malloc(storage, strlen(str) + 1);
@@ -142,6 +168,20 @@ StatementList *cs_chain_statement_list(StatementList *list, Statement *stmt) {
   return nlist;
 }
 
+DeclarationList *cs_chain_declaration(DeclarationList *list, Declaration *decl){
+  DeclarationList *d = list;
+  DeclarationList *dlist = (DeclarationList *)MEM_storage_malloc(storage, sizeof(DeclarationList));
+  dlist->next = NULL;
+  dlist->decl = decl;
+  if (d != NULL){
+    while (d->next)
+      d = d->next;
+    d->next = dlist;
+    return list;
+  }
+  return dlist;
+}
+
 ExpressionList *cs_chain_expression_list(ExpressionList *list,
                                          Expression *expr) {
   ExpressionList *p = list;
@@ -156,4 +196,37 @@ ExpressionList *cs_chain_expression_list(ExpressionList *list,
     return list;
   }
   return nlist;
+}
+
+DeclarationList *cs_create_declaration_list(Declaration *decl){
+  DeclarationList *dlist = (DeclarationList *)MEM_storage_malloc(storage, sizeof(DeclarationList));
+  dlist->decl = decl;
+  dlist->next = NULL;
+
+  return dlist;
+}
+
+FunctionDeclaration *cs_create_function_declaration(CS_BasicType type, char *name) {
+  FunctionDeclaration *func = (FunctionDeclaration *)cs_malloc(sizeof(FunctionDeclaration));
+  func->name = name;
+  func->type = cs_create_type_specifier(type);
+  func->index = 0;
+
+  return func;
+}
+
+FunctionDeclarationList *cs_chain_function_declaration(FunctionDeclarationList *list,
+                                                       FunctionDeclaration *func) {
+  FunctionDeclarationList *f = list;
+  FunctionDeclarationList *flist =
+      (FunctionDeclarationList *)cs_malloc(sizeof(FunctionDeclarationList));
+  flist->next = NULL;
+  flist->func = func;
+  if (f != NULL) {
+    while (f->next)
+      f = f->next;
+    f->next = flist;
+    return list;
+  }
+  return flist;
 }
