@@ -2,6 +2,7 @@
 #include "MEM.h"
 #include "csua.h"
 #include <stdio.h>
+#include <string.h>
 
 static int indent_counter = 0;
 
@@ -305,6 +306,7 @@ Visitor *create_treeview_visitor() {
   visit_expr *leave_expr_list;
   visit_stmt *enter_stmt_list;
   visit_stmt *leave_stmt_list;
+  visit_expr *notify_expr_list;
 
   Visitor *visitor = MEM_malloc(sizeof(Visitor));
 
@@ -316,6 +318,8 @@ Visitor *create_treeview_visitor() {
                                              STATEMENT_TYPE_COUNT_PLUS_ONE);
   leave_stmt_list = (visit_stmt *)MEM_malloc(sizeof(visit_stmt) *
                                              STATEMENT_TYPE_COUNT_PLUS_ONE);
+  notify_expr_list = (visit_expr *)MEM_malloc(sizeof(visit_expr) * EXPRESSION_KIND_PLUS_ONE);
+  memset(notify_expr_list, 0, sizeof(visit_expr) * EXPRESSION_KIND_PLUS_ONE);
 
   enter_expr_list[IDENTIFIER_EXPRESSION] = enter_identifierexpr;
   leave_expr_list[IDENTIFIER_EXPRESSION] = leave_identifierexpr;
@@ -375,6 +379,7 @@ Visitor *create_treeview_visitor() {
   visitor->leave_expr_list = leave_expr_list;
   visitor->enter_stmt_list = enter_stmt_list;
   visitor->leave_stmt_list = leave_stmt_list;
+  visitor->notify_expr_list = notify_expr_list;
   return visitor;
 }
 
@@ -383,5 +388,6 @@ void delete_visitor(Visitor *visitor) {
   MEM_free(visitor->leave_expr_list);
   MEM_free(visitor->enter_stmt_list);
   MEM_free(visitor->leave_stmt_list);
+  MEM_free(visitor->notify_expr_list);
   MEM_free(visitor);
 }

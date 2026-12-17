@@ -7,3 +7,11 @@
 day4/calc/
 day6/csua/
 /csua/
+
+# day6 build outputs
+/day6/astt
+/day6/meant
+/day6/memtest
+/day6/prst
+/day6/treet
+/day6/visitort

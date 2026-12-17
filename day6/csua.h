@@ -3,6 +3,8 @@
 
 #include "MEM.h"
 #include <stdio.h>
+#include <stdint.h>
+#include <stdlib.h>
 
 typedef struct Expression_tag Expression;
 typedef struct CS_Compiler_tag CS_Compiler;
@@ -61,6 +63,35 @@ typedef enum {
   CAST_EXPRESSION,
   EXPRESSION_KIND_PLUS_ONE
 } ExpressionKind;
+
+typedef struct {
+  char *name;
+  TypeSpecifier *type;
+} CS_Variable;
+
+typedef enum {
+  CS_CONSTANT_INT,
+  CS_CONSTANT_DOUBLE,
+} CS_ConstantType;
+
+// 定数を入れとくプール
+typedef struct {
+  CS_ConstantType type;
+  union {
+    int c_int;
+    double c_double;
+  }u;
+} CS_ConstantPool;
+
+// シリアライズに必要な情報を格納する構造体
+typedef struct {
+  uint32_t constant_pool_count; //定数の数, コンパイル実行時に確定
+  CS_ConstantPool *constant_pool; //定数を格納する領域
+  uint32_t global_variable_count; //定数の数, 意味解析実行後に確定
+  CS_Variable *global_variable; // 定数の情報を格納, コンパイルするだけなら不要
+  uint32_t code_size; //バイトコードのサイズ, コンパイル実行後に確定
+  uint8_t *code; //バイトコードの実態
+} CS_Executable;
 
 typedef struct {
   CS_CastType ctype;

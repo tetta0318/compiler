@@ -427,6 +427,8 @@ MeanVisitor* create_mean_visitor() {
   visit_stmt* enter_stmt_list;
   visit_stmt* leave_stmt_list;
 
+  visit_expr *notify_expr_list;
+
   MeanVisitor* visitor = MEM_malloc(sizeof(MeanVisitor));
   visitor->check_log = NULL;
   visitor->compiler = cs_get_current_compiler();
@@ -437,11 +439,13 @@ MeanVisitor* create_mean_visitor() {
 
   size_t expr_size = sizeof(visit_expr) * EXPRESSION_KIND_PLUS_ONE;
   size_t stmt_size = sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE;
+  size_t notify_size = sizeof(visit_expr) * EXPRESSION_KIND_PLUS_ONE;
   // 未登録の種類を traversor の NULL チェックで検出できるように 0 で埋める
   enter_expr_list = (visit_expr *)memset(MEM_malloc(expr_size), 0, expr_size);
   leave_expr_list = (visit_expr *)memset(MEM_malloc(expr_size), 0, expr_size);
   enter_stmt_list = (visit_stmt *)memset(MEM_malloc(stmt_size), 0, stmt_size);
   leave_stmt_list = (visit_stmt *)memset(MEM_malloc(stmt_size), 0, stmt_size);
+  notify_expr_list = (visit_expr *)memset(MEM_malloc(expr_size), 0, notify_size);
 
   enter_expr_list[BOOLEAN_EXPRESSION] = enter_boolexpr;
   leave_expr_list[BOOLEAN_EXPRESSION] = leave_boolexpr;
@@ -501,8 +505,10 @@ MeanVisitor* create_mean_visitor() {
   ((Visitor*) visitor)->leave_expr_list = leave_expr_list;
   ((Visitor*) visitor)->enter_stmt_list = enter_stmt_list;
   ((Visitor*) visitor)->leave_stmt_list = leave_stmt_list;
+  ((Visitor*) visitor)->notify_expr_list = notify_expr_list;
 
   return visitor;
 }
+
 
 

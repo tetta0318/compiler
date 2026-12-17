@@ -1,0 +1,22 @@
+int i;
+int j = 2.5;
+boolean t;
+boolean f;
+double d = 1;
+t = true;
+f = false;
+i = 10;
+j = 20;
+d = 10.0;
+
+i = d + 1;
+i != d;
+t = i < j;
+t = 1 == 1;
+t && f;
+t || (i >= d);
+i++;
+j--;
+-d;
+!f;
+d = i * j / 3 - i % 2;

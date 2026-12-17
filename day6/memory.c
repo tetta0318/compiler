@@ -1,6 +1,7 @@
 #include "MEM.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 static MEM_module *head = NULL;
 
@@ -16,6 +17,7 @@ void *MEM_malloc(size_t size) {
   module->ptr = (void *)malloc(size);
   if (!module->ptr) {
     printf("malloc failure\n");
+    free(module);
     return NULL;
   }
   module->buf_size = size;
@@ -25,19 +27,31 @@ void *MEM_malloc(size_t size) {
   return module->ptr;
 }
 
+/* size は「新しい合計サイズ」(標準の realloc と同じ意味) */
 void *MEM_realloc(void *ptr, size_t size) {
   MEM_module *entry;
-  size_t alloc_size;
+  void *new_ptr;
+
+  /* realloc(NULL, size) は malloc(size) と同じ */
+  if (ptr == NULL)
+    return MEM_malloc(size);
+
   entry = find_module(ptr);
-
-  alloc_size = size + entry->buf_size;
-
-  if (!realloc(ptr, alloc_size)) {
-    printf("realloc failure in memory.c:36\n");
+  if (!entry)
     return NULL;
+
+  /* 戻り値を受け取る: ブロックが移動することがある */
+  new_ptr = realloc(entry->ptr, size);
+  if (!new_ptr) {
+    printf("realloc failure in memory.c\n");
+    return NULL; /* 元のブロックは有効なまま */
   }
 
-  return ptr;
+  /* 管理情報を新しいブロックに合わせる */
+  entry->ptr = new_ptr;
+  entry->buf_size = size;
+
+  return new_ptr;
 }
 
 void MEM_free(void *ptr) {
@@ -60,6 +74,23 @@ void MEM_free(void *ptr) {
 
   free(entry->ptr);
   free(entry);
+}
+
+/* 文字列を MEM_malloc で確保した領域に複製する (MEM_free で解放) */
+char *MEM_strdup(const char *str) {
+  size_t size;
+  char *ptr;
+
+  if (str == NULL)
+    return NULL;
+
+  size = strlen(str) + 1; /* 終端の '\0' 分 */
+  ptr = (char *)MEM_malloc(size);
+  if (!ptr)
+    return NULL;
+
+  memcpy(ptr, str, size);
+  return ptr;
 }
 
 void MEM_dump_memory() {

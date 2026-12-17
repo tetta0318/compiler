@@ -39,6 +39,7 @@ Statement *cs_create_declaration_statement(CS_BasicType etype,
   declaration->name = identifier_expr->u.identifier.name;
   declaration->type = cs_create_type_specifier(etype);
   declaration->initializer = NULL;
+  declaration->index = 0;
   if (expr)
     declaration->initializer = expr;
 

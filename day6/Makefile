@@ -4,9 +4,10 @@ YACC    = bison --yacc -dv
 GPERF   = gperf -tT -L ANSI-C
 
 MEMORY  = memory.o storage.o
-OBJS    = y.tab.o yylex.o id1.o create.o visitor.o meanvisitor.o traversor.o util.o interface.o
+OBJS    = y.tab.o yylex.o id1.o create.o visitor.o meanvisitor.o codegenvisitor.o opcode.o traversor.o util.o interface.o
+SVM = opcode.o
 
-TARGETS = prst astt treet visitort meant memtest
+TARGETS = prst astt treet visitort meant memtest codegent
 
 all: $(TARGETS)
 
@@ -23,6 +24,9 @@ visitort: visitor_test.o $(OBJS) $(MEMORY)
 	$(CC) -o $@ $^
 
 meant: meantest.o $(OBJS) $(MEMORY)
+	$(CC) -o $@ $^
+
+codegent: codegent.o $(OBJS) $(MEMORY)
 	$(CC) -o $@ $^
 
 memtest: memtest.o $(MEMORY)
@@ -51,6 +55,10 @@ asttest.o:   asttest.c csua.h MEM.h
 treetest.o:  treetest.c visitor.h MEM.h
 visitor_test.o: visitor_test.c csua.h visitor.h MEM.h
 meantest.o:  meantest.c csua.h visitor.h MEM.h
+codegent.o: codegent.c csua.h visitor.h MEM.h
+codegenvisitor.o: codegenvisitor.c visitor.h csua.h MEM.h svm/svm.h
+opcode.o:    svm/opcode.c svm/svm.h
+	$(CC) -c $(CFLAGS) $<
 memtest.o memory.o storage.o: MEM.h
 
 clean:

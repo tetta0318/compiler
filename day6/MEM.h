@@ -17,6 +17,7 @@ typedef struct MEM_Storage_tag *MEM_Storage;
 void *MEM_malloc(size_t size);
 void *MEM_realloc(void *ptr, size_t size);
 void MEM_free(void *ptr);
+char *MEM_strdup(const char *str);
 void MEM_dump_memory();
 
 MEM_Storage MEM_open_storage(int page_size);
