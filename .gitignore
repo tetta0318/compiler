@@ -8,6 +8,16 @@ day4/calc/
 day6/csua/
 /csua/
 
+# build outputs
+/astt
+/meant
+/memtest
+/prst
+/treet
+/visitort
+/codegent
+/*.csb
+
 # day6 build outputs
 /day6/astt
 /day6/meant
@@ -15,3 +25,5 @@ day6/csua/
 /day6/prst
 /day6/treet
 /day6/visitort
+/day6/codegent
+/day6/*.csb
