@@ -2,7 +2,7 @@
 
 #include <stdarg.h>
 #include <string.h>
-#include "MEM.h"
+#include "MEM_module/MEM.h"
 #include "visitor.h"
 #include "csua.h"
 #include "svm/svm.h"

@@ -1,7 +1,7 @@
 #ifndef CSUA_H_
 #define CSUA_H_
 
-#include "MEM.h"
+#include "MEM_module/MEM.h"
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>

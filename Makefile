@@ -1,5 +1,5 @@
 CC      = gcc
-CFLAGS  = -g -Wall -DDEBUG -IMEM_module
+CFLAGS  = -g -Wall -DDEBUG
 YACC    = bison --yacc -dv
 GPERF   = gperf -tT -L ANSI-C
 

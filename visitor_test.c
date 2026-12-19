@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "MEM.h"
+#include "MEM_module/MEM.h"
 #include "visitor.h"
 
 int main() {
