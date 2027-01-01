@@ -78,7 +78,7 @@ int yyerror(const char *s);
                  postfix_expression primary_expression
 %type <assignment_operator> assignment_operator 
 %type <type_specifier> type_specifier
-%type <statement> statement declaration_statement
+%type <statement> statement declaration_statement if_unit while_block
 %type <function_declaration> function_definition
 
 %%
@@ -104,13 +104,54 @@ function_definition
   ;
 
 statement
-/*: IDENTIFIER LPAREN RPAREN SEMICOLON */
   : expression SEMICOLON { $$ = cs_create_expression_statement($1); }
-//{
-//  CS_Compiler* compiler = cs_get_current_compiler();
-//  compiler->expr_list = cs_chain_expression_list(compiler->expr_list, $1);
-//}
   | declaration_statement
+  | if_unit
+  | while_block
+  ;
+
+if_unit
+  : if_block
+  {
+    $$ = NULL;
+  }
+  | if_block else_unit
+  {
+    $$ = NULL;
+  }
+  ;
+else_unit
+  : else_block
+  | elseif_unit
+  | elseif_unit else_block
+  ;
+elseif_unit
+  : elseif_block
+  | elseif_unit elseif_block
+  ;
+
+if_block
+  : IF LPAREN expression RPAREN block
+  ;
+elseif_block
+  : ELSIF LPAREN expression RPAREN block
+  ;
+else_block
+  : ELSE block
+  ;
+while_block
+  : WHILE LPAREN expression RPAREN block
+  {
+    $$ = NULL;
+  }
+  ;
+block
+  : LBRACE statement_list RBRACE
+  ;
+
+statement_list
+  : statement
+  | statement_list statement
   ;
 
 declaration_statement
@@ -181,7 +222,7 @@ additive_expression
   | additive_expression ADD multiplicative_expression { printf("add\n"); $$ = cs_create_binaly_expression(ADD_EXPRESSION, $1, $3); }
   | additive_expression SUB multiplicative_expression { printf("sub\n"); $$ = cs_create_binaly_expression(SUB_EXPRESSION, $1, $3); }
   ;
-
+  
 multiplicative_expression
   : unary_expression
   | multiplicative_expression MUL unary_expression { printf("mul\n"); $$ = cs_create_binaly_expression(MUL_EXPRESSION, $1, $3); }

@@ -16,6 +16,10 @@ day6/csua/
 /treet
 /visitort
 /codegent
+/svm/svm
+/y.tab.c
+/y.tab.h
+/y.output
 /*.csb
 
 # day6 build outputs
